@@ -32,6 +32,9 @@ import {
   Forward,
 } from "lucide-react";
 import { shareShoe } from "@/lib/shareShoe";
+import HeroBanner from "@/components/HeroBanner";
+import WorldwideShippingBanner from "@/components/WorldwideShippingBanner";
+import ShippingInfoView from "@/components/ShippingInfoView";
 
 // Social Media Custom SVG Icons
 const FacebookIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
@@ -98,7 +101,7 @@ export default function Storefront() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [activeView, setActiveView] = useState<
-    "home" | "products" | "contact" | "how-to-buy" | "about" | "returns" | "privacy"
+    "home" | "products" | "contact" | "how-to-buy" | "about" | "returns" | "privacy" | "shipping"
   >("home");
   const [wishlist, setWishlist] = useState<Shoe[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -980,7 +983,32 @@ export default function Storefront() {
         {/* Dynamic Store View Display */}
         {(activeView === "home" || activeView === "products") && (
           <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div className="flex items-center justify-between pb-6 border-b border-slate-200/60 mb-6 overflow-x-auto gap-2 scrollbar-none">
+            {activeView === "home" && !debouncedSearch && selectedCategory === "All" && (
+              <HeroBanner
+                images={Array.from(
+                  new Set(
+                    [...shoes.filter((s) => s.is_featured), ...shoes]
+                      .map((s) => s.image_url)
+                      .filter(Boolean)
+                  )
+                ).slice(0, 3)}
+                onShopNewReleases={() => {
+                  setSelectedCategory("New Releases");
+                  setTimeout(
+                    () =>
+                      document
+                        .getElementById("shop-grid")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                    50
+                  );
+                }}
+                onHowToBuy={() => setActiveView("how-to-buy")}
+              />
+            )}
+            {activeView === "home" && !debouncedSearch && selectedCategory === "All" && (
+              <WorldwideShippingBanner onLearnMore={() => setActiveView("shipping")} />
+            )}
+            <div id="shop-grid" className="flex items-center justify-between pb-6 border-b border-slate-200/60 mb-6 overflow-x-auto gap-2 scrollbar-none scroll-mt-24">
               <div className="flex items-center gap-2">
                 {[
                   "All",
@@ -1307,6 +1335,14 @@ export default function Storefront() {
               </ul>
             </div>
           </main>
+        )}
+
+        {/* Worldwide Shipping Page */}
+        {activeView === "shipping" && (
+          <ShippingInfoView
+            whatsappUrl={`https://wa.me/${HELPLINE_NUMBER.replace("+", "")}?text=${encodeURIComponent("Hello Kigali Shoes Hub, I would like a shipping quote to my country.")}`}
+            onBack={() => setActiveView("home")}
+          />
         )}
 
         {/* Contact Page */}
@@ -2310,6 +2346,11 @@ export default function Storefront() {
               <li>
                 <button onClick={() => setActiveView("how-to-buy")} className="hover:text-white transition-colors">
                   How To Buy
+                </button>
+              </li>
+              <li>
+                <button onClick={() => setActiveView("shipping")} className="hover:text-white transition-colors">
+                  Worldwide Shipping
                 </button>
               </li>
               <li>
